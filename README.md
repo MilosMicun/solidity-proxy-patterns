@@ -1,66 +1,84 @@
-## Foundry
+# 🧠 Solidity Proxy & Delegatecall Patterns
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Low-level exploration of EVM execution context, storage behavior, and proxy architectures.
 
-Foundry consists of:
+---
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## 📚 Topics Covered
 
-## Documentation
+- Delegatecall vs Call  
+- Execution context and `msg.sender`  
+- Storage layout and slot behavior  
+- Storage collision vulnerabilities  
+- Proxy pattern (fallback + delegatecall)  
+- Minimal proxy (EIP-1167 clones)  
 
-https://book.getfoundry.sh/
+---
 
-## Usage
+## 🧪 Experiments
 
-### Build
+### Delegatecall vs Call
 
-```shell
-$ forge build
-```
+Same function call.  
+Different execution context.  
+Different storage outcome.
 
-### Test
+- `call` → modifies target contract storage  
+- `delegatecall` → modifies caller contract storage  
 
-```shell
-$ forge test
-```
+---
 
-### Format
+### Storage Collision
 
-```shell
-$ forge fmt
-```
+Mismatched storage layouts:
 
-### Gas Snapshots
+- same slot  
+- different meaning  
 
-```shell
-$ forge snapshot
-```
+Result:
 
-### Anvil
+- critical state overwrite (`owner`)  
 
-```shell
-$ anvil
-```
+---
 
-### Deploy
+### Proxy Pattern
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
+User interacts with proxy.
 
-### Cast
+- proxy forwards calldata  
+- implementation executes logic  
+- state is stored in proxy  
 
-```shell
-$ cast <subcommand>
-```
+---
 
-### Help
+### Minimal Proxy (EIP-1167)
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+Factory deploys lightweight proxy instances.
+
+- shared implementation  
+- isolated storage per instance  
+- cheap deployment  
+
+---
+
+## ⚠️ Key Insight
+
+> Delegatecall executes external code using the caller’s storage.
+
+Storage layout must be consistent across contracts.
+
+---
+
+## 🧠 Core Mental Model
+
+- Code lives in **implementation**  
+- State lives in **proxy**  
+- Execution context defines where state changes  
+
+---
+
+## 📌 Summary
+
+Same code.  
+Different storage.  
+Completely different system behavior.
